@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestão Financeira PJ & PF — Guia para Médicas</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --verde: #042219; --verde-md: #073a2b; --verde-light: #0a5540;
+    --dourado: #aa8c5a; --dourado-light: #c9aa78; --dourado-pale: #f5ede0;
+    --cream: #faf7f2; --text: #1a1a1a; --text-muted: #5a5a5a; --border: #e2d9cc;
+    --pf-color: #185FA5; --pf-bg: #E6F1FB;
+    --pj-color: #3B6D11; --pj-bg: #EAF3DE;
+    --ambos-color: #854F0B; --ambos-bg: #FAEEDA;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--text); line-height: 1.7; min-height: 100vh; }
+
+  /* HERO */
+  .hero { background: var(--verde); padding: 4rem 2rem 3rem; text-align: center; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 60% 0%, rgba(170,140,90,0.18) 0%, transparent 65%), radial-gradient(ellipse at 10% 100%, rgba(170,140,90,0.10) 0%, transparent 55%); pointer-events: none; }
+  .hero-label { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--dourado); margin-bottom: 1rem; font-weight: 500; }
+  .hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 4vw, 2.8rem); color: #fff; font-weight: 600; line-height: 1.25; max-width: 680px; margin: 0 auto 1rem; }
+  .hero h1 em { color: var(--dourado-light); font-style: italic; }
+  .hero-sub { color: rgba(255,255,255,0.6); font-size: 15px; max-width: 480px; margin: 0 auto 0.75rem; font-weight: 300; }
+  .hero-date { font-size: 11px; color: rgba(255,255,255,0.35); margin-bottom: 1.5rem; letter-spacing: 0.05em; }
+  .legend-bar { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; padding: 1rem 0 0; }
+  .legend-pill { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; padding: 4px 12px; border-radius: 20px; }
+  .legend-pill.pf { background: rgba(24,95,165,0.2); color: #85b7eb; }
+  .legend-pill.pj { background: rgba(59,109,17,0.2); color: #97c459; }
+  .legend-pill.ambos { background: rgba(133,79,11,0.2); color: #FAC775; }
+  .legend-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .pf .legend-dot { background: #85b7eb; } .pj .legend-dot { background: #97c459; } .ambos .legend-dot { background: #FAC775; }
+
+  /* LAYOUT */
+  .container { max-width: 760px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+
+  /* STEP CARDS */
+  .step-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; margin-bottom: 16px; overflow: hidden; transition: box-shadow 0.2s, border-color 0.2s; }
+  .step-card:hover { border-color: var(--dourado); box-shadow: 0 4px 20px rgba(4,34,25,0.07); }
+  .step-card.active { border-color: var(--dourado); box-shadow: 0 4px 24px rgba(4,34,25,0.10); }
+  .step-header { display: flex; align-items: center; gap: 16px; padding: 1.25rem 1.5rem; cursor: pointer; user-select: none; }
+  .step-num { width: 36px; height: 36px; border-radius: 50%; background: var(--dourado-pale); border: 1.5px solid var(--dourado); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; color: var(--dourado); flex-shrink: 0; font-family: 'Playfair Display', serif; }
+  .step-meta { flex: 1; min-width: 0; }
+  .step-title { font-size: 15px; font-weight: 500; color: var(--text); line-height: 1.3; }
+  .step-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; }
+  .tag { font-size: 11px; font-weight: 500; padding: 2px 9px; border-radius: 20px; letter-spacing: 0.02em; }
+  .tag.pf { background: var(--pf-bg); color: var(--pf-color); }
+  .tag.pj { background: var(--pj-bg); color: var(--pj-color); }
+  .tag.ambos { background: var(--ambos-bg); color: var(--ambos-color); }
+  .tag.badge { background: var(--dourado-pale); color: var(--dourado); }
+  .tag.warn { background: #FCEBEB; color: #A32D2D; }
+  .chevron { width: 20px; height: 20px; flex-shrink: 0; color: var(--text-muted); transition: transform 0.3s; }
+  .step-card.active .chevron { transform: rotate(180deg); }
+  .step-body { display: none; padding: 0 1.5rem 1.5rem; border-top: 1px solid var(--border); }
+  .step-card.active .step-body { display: block; }
+  .body-content { padding-top: 1.25rem; }
+  .body-content p { font-size: 14px; color: var(--text-muted); margin-bottom: 10px; line-height: 1.75; }
+  .body-content p:last-child { margin-bottom: 0; }
+
+  /* COMPONENTS */
+  .concept { display: inline; background: #E6F1FB; color: #0C447C; border-radius: 4px; padding: 1px 6px; font-size: 13px; font-weight: 500; }
+  .action-box { display: flex; gap: 12px; background: #f5faf7; border: 1px solid #c0dd97; border-radius: 10px; padding: 12px 14px; margin: 12px 0; }
+  .action-icon { width: 22px; height: 22px; border-radius: 50%; background: var(--verde); flex-shrink: 0; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .action-icon svg { width: 11px; height: 11px; }
+  .action-box p { font-size: 13px; color: #27500A; margin: 0; }
+  .warn-box { background: #FCEBEB; border: 1px solid #F7C1C1; border-radius: 10px; padding: 12px 14px; margin: 12px 0; }
+  .warn-box p { font-size: 13px; color: #791F1F; margin: 0; }
+  .info-box { background: var(--dourado-pale); border: 1px solid var(--dourado); border-radius: 10px; padding: 12px 14px; margin: 12px 0; }
+  .info-box p { font-size: 13px; color: #5a3a10; margin: 0; }
+
+  /* DÚVIDAS BUTTON + EXTRA PANEL */
+  .duvidas-btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; font-size: 13px; font-weight: 500; color: var(--dourado); background: var(--dourado-pale); border: 1px solid var(--dourado); border-radius: 8px; padding: 8px 14px; cursor: pointer; transition: background 0.2s, color 0.2s; font-family: 'DM Sans', sans-serif; }
+  .duvidas-btn:hover { background: var(--dourado); color: #fff; }
+  .duvidas-btn svg { width: 14px; height: 14px; }
+  .extra-panel { display: none; margin-top: 16px; background: var(--cream); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; }
+  .extra-panel.open { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
+  .extra-panel h4 { font-family: 'Playfair Display', serif; font-size: 15px; color: var(--verde); margin-bottom: 10px; font-weight: 600; }
+  .extra-panel p { font-size: 13px; color: var(--text-muted); line-height: 1.75; margin-bottom: 8px; }
+  .extra-panel p:last-child { margin-bottom: 0; }
+  .extra-close { font-size: 12px; color: var(--text-muted); cursor: pointer; text-decoration: underline; margin-top: 10px; display: inline-block; }
+
+  /* DIVIDER */
+  .section-divider { display: flex; align-items: center; gap: 12px; margin: 2.5rem 0 1.5rem; }
+  .section-divider span { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dourado); font-weight: 500; white-space: nowrap; }
+  .section-divider::before, .section-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* TABLES */
+  .control-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 12px 0; }
+  .control-table th { background: var(--verde); color: var(--dourado-light); padding: 8px 12px; text-align: left; font-weight: 500; font-size: 12px; }
+  .control-table td { padding: 7px 12px; border-bottom: 1px solid var(--border); color: var(--text-muted); vertical-align: top; }
+  .control-table tr:last-child td { border-bottom: none; }
+  .control-table tr:nth-child(even) td { background: #faf7f2; }
+  .divida-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 12px 0; }
+  .divida-table th { background: var(--verde-md); color: var(--dourado-light); padding: 8px 10px; text-align: left; font-weight: 500; font-size: 12px; }
+  .divida-table td { padding: 7px 10px; border-bottom: 1px solid var(--border); color: var(--text-muted); }
+  .divida-table tr:nth-child(even) td { background: #faf7f2; }
+
+  /* INVEST TIERS */
+  .invest-tier { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin: 10px 0; }
+  .invest-tier-label { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dourado); margin-bottom: 4px; }
+  .invest-tier h5 { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 6px; }
+  .invest-tier p { font-size: 13px; color: var(--text-muted); margin: 0; }
+
+  /* CAIXINHAS */
+  .caixinha-card { border: 1px solid var(--border); border-left: 4px solid var(--dourado); border-radius: 10px; padding: 14px 16px; margin: 10px 0; }
+  .caixinha-title { font-size: 13px; font-weight: 500; color: var(--verde); margin-bottom: 6px; }
+  .caixinha-body { font-size: 13px; color: var(--text-muted); line-height: 1.7; }
+
+  /* APOSENTADORIA */
+  .apo-formula { background: var(--verde); border-radius: 12px; padding: 16px 20px; margin: 12px 0; }
+  .apo-formula .fl { font-size: 11px; color: var(--dourado); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px; font-weight: 500; }
+  .apo-formula .ft { font-size: 15px; color: #fff; font-weight: 500; margin-bottom: 4px; }
+  .apo-formula .fe { font-size: 13px; color: rgba(255,255,255,0.6); line-height: 1.6; margin-top: 8px; }
+
+  /* PREVIDENCIA GRID */
+  .prev-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+  .prev-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .prev-card-label { font-size: 10px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dourado); margin-bottom: 4px; }
+  .prev-card-title { font-size: 13px; font-weight: 500; color: var(--verde); margin-bottom: 6px; }
+  .prev-card-body { font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+  @media (max-width: 520px) { .prev-grid { grid-template-columns: 1fr; } }
+
+  /* CHECKLIST FINAL */
+  .checklist-final { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .checklist-item { display: flex; align-items: flex-start; gap: 12px; background: var(--cream); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .checklist-item input[type=checkbox] { width: 17px; height: 17px; accent-color: var(--verde); cursor: pointer; flex-shrink: 0; margin-top: 2px; }
+  .checklist-item label { font-size: 13px; color: var(--text-muted); cursor: pointer; line-height: 1.55; }
+  .checklist-item label strong { color: var(--text); }
+  .checklist-group-title { font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dourado); margin: 16px 0 6px; }
+  .checklist-group-title:first-child { margin-top: 0; }
+
+  /* FOOTER */
+  .footer { text-align: center; padding: 2rem; font-size: 12px; color: var(--text-muted); border-top: 1px solid var(--border); line-height: 1.7; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-label">Guia Prático de Finanças</div>
+  <h1>Como começar a fazer minha <em>gestão financeira</em> PJ e PF</h1>
+  <p class="hero-sub">Um passo a passo simples, sem termos complicados, para médicas que querem organizar o próprio dinheiro.</p>
+  <div class="hero-date">Última atualização: abril de 2026</div>
+  <div class="legend-bar">
+    <div class="legend-pill pf"><div class="legend-dot"></div> Pessoa Física (PF)</div>
+    <div class="legend-pill pj"><div class="legend-dot"></div> Pessoa Jurídica (PJ)</div>
+    <div class="legend-pill ambos"><div class="legend-dot"></div> Ambos</div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ═══════════════════════════════════════════════════════════
+     SEÇÃO 1 — FUNDAÇÃO
+════════════════════════════════════════════════════════════ -->
+<div class="section-divider"><span>Fundação — entender antes de agir</span></div>
+
+<!-- PASSO 1 -->
+<div class="step-card" id="card-0">
+  <div class="step-header" onclick="toggle(0)">
+    <div class="step-num" id="num-0">1</div>
+    <div class="step-meta">
+      <div class="step-title">De onde vem o seu dinheiro?</div>
+      <div class="step-tags"><span class="tag ambos">PF e PJ</span><span class="tag badge">Começo de tudo</span></div>
+    </div>
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="step-body"><div class="body-content">
+    <p>Antes de qualquer estratégia, você precisa saber de onde vem o seu dinheiro. Para uma médica, geralmente existem duas origens — e a regra de imposto é completamente diferente para cada uma.</p>
+    <p><span class="concept">Pessoa Física (PF)</span> — É você recebendo diretamente como profissional. Quem te paga (hospital, clínica, convênio) deposita na sua conta pessoal. Você paga imposto de renda como qualquer cidadã, na tabela progressiva do governo.</p>
+    <p><span class="concept">Pessoa Jurídica (PJ)</span> — É uma empresa que você abre no seu nome (ex: "Dra. Fulana Medicina Ltda."). O dinheiro dos seus serviços entra primeiro na conta da empresa, e você se paga a partir dela. Isso costuma ser muito mais vantajoso em impostos — mas só funciona se o dinheiro for organizado corretamente.</p>
+    <div class="action-box">
+      <div class="action-icon"><svg viewBox="0 0 11 11" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,5.5 4,8.5 10,2"/></svg></div>
+      <p>Anote agora: todo lugar onde você recebe pagamento — hospital, clínica, consultório, plantão — e se cai na conta pessoal (PF) ou na conta da empresa (PJ).</p>
+    </div>
+    <button class="duvidas-btn" onclick="toggleExtra(0)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Tenho dúvidas sobre este passo
+    </button>
+    <div class="extra-panel" id="extra-0">
+      <h4>Mais sobre: entendendo suas fontes de renda</h4>
+      <p>Muitas médicas recebem por mais de um caminho ao mesmo tempo. Você pode ter salário fixo em um hospital (PF, cai na conta pessoal) e ter um consultório onde atende particular — esse dinheiro entra na conta da empresa (PJ).</p>
+      <p>Na <strong>PF</strong>, o governo desconta o imposto automaticamente pela entidade que te paga (isso se chama <span class="concept">retenção na fonte</span>). Na <strong>PJ</strong>, você ou seu contador calcula e paga o imposto da empresa todo mês ou trimestre.</p>
+      <p>Se você misturar tudo numa conta só sem saber o que é de onde, será impossível saber quanto de imposto você deve e quanto sobra para gastar. Daí vêm as surpresas desagradáveis.</p>
+      <p><strong>Dica prática:</strong> pegue os últimos 3 extratos bancários e marque de cores diferentes cada origem do dinheiro. Já vai ter uma visão clara de onde vem o quê.</p>
+      <span class="extra-close" onclick="toggleExtra(0)">Fechar ↑</span>
+    </div>
+  </div></div>
+</div>
+
+<!-- PASSO 2 -->
+<div class="step-card" id="card-1">
+  <div class="step-header" onclick="toggle(1)">
+    <div class="step-num" id="num-1">2</div>
+    <div class="step-meta">
+      <div class="step-title">Separe suas contas: uma para a empresa, outra para você</div>
+      <div class="step-tags"><span class="tag ambos">PF e PJ</span><span class="tag badge">Mais importante</span></div>
+    </div>
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="step-body"><div class="body-content">
+    <p>Esse é o erro mais comum: misturar o dinheiro da empresa com o pessoal. É como misturar o estoque do consultório com as compras do supermercado — você nunca sabe o que é o quê.</p>
+    <p><span class="concept">Conta PJ</span> — Conta bancária da sua empresa. Todo dinheiro profissional entra aqui. Despesas da empresa, impostos, materiais — tudo sai daqui.</p>
+    <p><span class="concept">Conta PF</span> — Sua conta pessoal. Aqui entra só o dinheiro que você "se paga" da empresa (pró-labore e dividendos). É daqui que você paga as contas de casa, lazer etc.</p>
+    <div class="action-box">
+      <div class="action-icon"><svg viewBox="0 0 11 11" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,5.5 4,8.5 10,2"/></svg></div>
+      <p>Se você ainda não tem conta PJ, abra uma. Nubank Empresas, Itaú, Inter Empresas e outros oferecem conta para empresa. Você vai precisar do <strong>CNPJ</strong> — o número que identifica sua empresa no governo, como o CPF é para pessoas físicas.</p>
+    </div>
+    <button class="duvidas-btn" onclick="toggleExtra(1)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Tenho dúvidas sobre este passo
+    </button>
+    <div class="extra-panel" id="extra-1">
+      <h4>Mais sobre: separar as contas na prática</h4>
+      <p>Em outubro você recebeu R$ 30.000 na conta da empresa. Pagou R$ 5.000 de despesas do consultório, R$ 4.000 de impostos e transferiu R$ 8.000 para sua conta pessoal. Sobrou R$ 13.000 na empresa — esse é o lucro do mês.</p>
+      <p>Se tudo estivesse numa conta só, você não saberia o que é da empresa e o que é seu. Pagaria contas pessoais com dinheiro que deveria ser do imposto e chegaria ao dia de pagar o governo sem dinheiro.</p>
+      <p><strong>Sobre abrir conta PJ:</strong> se você já tem CNPJ, abrir conta é simples. Bancos digitais como Nubank Empresas ou Inter Empresas permitem abertura 100% online. Se ainda não tem CNPJ, converse com um contador — ele abre sua empresa em poucos dias.</p>
+      <span class="extra-close" onclick="toggleExtra(1)">Fechar ↑</span>
+    </div>
+  </div></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SEÇÃO 2 — CONTROLE
+════════════════════════════════════════════════════════════ -->
+<div class="section-divider"><span>Controle — saber o que entra e o que sai</span></div>
+
+<!-- PASSO 3 — DÍVIDAS -->
+<div class="step-card" id="card-2">
+  <div class="step-header" onclick="toggle(2)">
+    <div class="step-num" id="num-2">3</div>
+    <div class="step-meta">
+      <div class="step-title">Elimine todas as suas dívidas</div>
+      <div class="step-tags"><span class="tag ambos">PF e PJ</span><span class="tag warn">Prioridade máxima</span></div>
+    </div>
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="step-body"><div class="body-content">
+    <p>Se você tem dívidas, esse é o passo mais urgente — antes de investir, antes de poupar, antes de qualquer outra coisa. Dívida com juros altos destrói qualquer estratégia financeira.</p>
+    <p><strong>Passo 1: Liste tudo.</strong> Coloque cada dívida com três informações: valor atual, taxa de juros mensal e data de vencimento.</p>
+    <table class="divida-table">
+      <thead><tr><th>Dívida</th><th>Valor atual</th><th>Juros/mês</th><th>Vencimento</th></tr></thead>
+      <tbody>
+        <tr><td>Cartão de crédito</td><td>R$ ____</td><td>~15%</td><td>____</td></tr>
+        <tr><td>Cheque especial</td><td>R$ ____</td><td>~8%</td><td>____</td></tr>
+        <tr><td>Empréstimo pessoal</td><td>R$ ____</td><td>~3–5%</td><td>____</td></tr>
+        <tr><td>Financiamento</td><td>R$ ____</td><td>~1–2%</td><td>____</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Passo 2: Priorize pelo juro mais alto.</strong> Cartão de crédito e cheque especial cobram em torno de 15% ao mês — mais de 400% ao ano. R$ 5.000 no cartão sem pagar vira R$ 26.000 em um ano. Ataque essas primeiro.</p>
+    <p><strong>Passo 3: Renegocie imediatamente.</strong> Ligue para o banco ou acesse o Serasa Limpa Nome e o Desenrola Brasil (plataforma do governo). Peça para trocar a dívida do cartão por um empréstimo pessoal com juros menores. Qualquer redução de juros já é uma vitória.</p>
+    <p><strong>Passo 4: Corte gastos não essenciais enquanto paga.</strong> Streaming, delivery frequente, assinaturas, compras por impulso — pause temporariamente. É só até sair do vermelho.</p>
+    <div class="warn-box"><p>⚠️ Nunca use o limite do cartão para pagar outra dívida. Você só troca uma dívida cara por outra ainda mais cara.</p></div>
+    <div class="action-box">
+      <div class="action-icon"><svg viewBox="0 0 11 11" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,5.5 4,8.5 10,2"/></svg></div>
+      <p>Hoje mesmo: liste todas as dívidas num papel com valor, juros e vencimento. Só esse exercício já vai te dar clareza enorme.</p>
+    </div>
+    <button class="duvidas-btn" onclick="toggleExtra(2)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Tenho dúvidas sobre este passo
+    </button>
+    <div class="extra-panel" id="extra-2">
+      <h4>Mais sobre: como a dívida cresce e como sair dela</h4>
+      <p><strong>Por que o cartão é tão perigoso:</strong> 15% ao mês é composto. R$ 5.000 sem pagar vira R$ 7.600 em 3 meses, R$ 11.500 em 6 meses, R$ 26.700 em 1 ano, R$ 143.000 em 2 anos e mais de R$ 764.000 em 3 anos. É matemática simples e destruidora.</p>
+      <p><strong>Estratégia avalanche (recomendada):</strong> pague o mínimo em todas as dívidas e direcione todo o dinheiro extra para a de juros mais altos. Quando ela acabar, jogue tudo para a próxima. Repita até zerar.</p>
+      <p><strong>Onde renegociar:</strong> Serasa Limpa Nome, Desenrola Brasil (do governo federal), ou direto com o banco. Muitos credores aceitam desconto de 50% ou mais para pagamento à vista.</p>
+      <p><strong>Cuidado:</strong> existem empresas que cobram para negociar em seu nome e às vezes somem com o dinheiro. Sempre que possível, negocie você mesma diretamente com o credor.</p>
+      <span class="extra-close" onclick="toggleExtra(2)">Fechar ↑</span>
+    </div>
+  </div></div>
+</div>
+
+<!-- PASSO 4 — GESTÃO FINANCEIRA -->
+<div class="step-card" id="card-3">
+  <div class="step-header" onclick="toggle(3)">
+    <div class="step-num" id="num-3">4</div>
+    <div class="step-meta">
+      <div class="step-title">Gestão Financeira: registre tudo que entra e tudo que sai</div>
+      <div class="step-tags"><span class="tag ambos">PF e PJ</span><span class="tag badge">Faça todo mês</span></div>
+    </div>
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="step-body"><div class="body-content">
+    <p><strong>Sim, você precisa fazer para os dois: PF e PJ — mas são controles separados.</strong> Veja o que entra em cada um:</p>
+    <table class="control-table">
+      <thead><tr><th>O que registrar</th><th>Na PJ (empresa)</th><th>Na PF (pessoal)</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Entradas</strong></td><td>Consultas, procedimentos, plantões pagos à empresa</td><td>Pró-labore recebido, dividendos, rendimentos</td></tr>
+        <tr><td><strong>Saídas fixas</strong></td><td>Aluguel do consultório, salário de secretária, sistemas</td><td>Aluguel da casa, escola dos filhos, plano de saúde</td></tr>
+        <tr><td><strong>Saídas variáveis</strong></td><td>Materiais, cursos profissionais, marketing</td><td>Alimentação, lazer, roupas, viagens</td></tr>
+        <tr><td><strong>Impostos</strong></td><td>Guias da empresa (IRPJ, CSLL, ISS)</td><td>IR anual (declaração de imposto de renda)</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:12px"><span class="concept">Receita</span> = tudo que entra. <span class="concept">Despesa</span> = tudo que sai. <span class="concept">Lucro</span> = receita menos despesa. É o que sobra.</p>
+    <p><strong>Como fazer — planilha:</strong> crie duas abas no Google Sheets ("Empresa" e "Pessoal"). Cada aba: Data | Descrição | Categoria | Valor. Atualize semanalmente — leva menos de 10 minutos.</p>
+    <p><strong>Como fazer — app:</strong> Organizze ou Mobills. Permitem contas separadas (empresa e pessoal) e geram gráficos automáticos. Custo: cerca de R$ 20/mês.</p>
+    <div class="action-box">
+      <div class="action-icon"><svg viewBox="0 0 11 11" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,5.5 4,8.5 10,2"/></svg></div>
+      <p>Escolha UMA ferramenta agora e importe os extratos dos últimos 30 dias. Você vai ter sua primeira fotografia financeira real.</p>
+    </div>
+    <button class="duvidas-btn" onclick="toggleExtra(3)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Tenho dúvidas sobre este passo
+    </button>
+    <div class="extra-panel" id="extra-3">
+      <h4>Mais sobre: controle financeiro na prática</h4>
+      <p>Pense no controle financeiro como um prontuário médico: você não trata um paciente sem histórico. Da mesma forma, você não toma boas decisões financeiras sem dados.</p>
+      <p><strong>Controle da PJ:</strong> ao final de cada mês, saiba quanto a empresa faturou, quanto gastou e quanto sobrou. Esse "sobrou" pode ser distribuído para você como lucro ou reinvestido. Seu contador usa esses dados para calcular os impostos.</p>
+      <p><strong>Controle da PF:</strong> garanta que você não gasta mais do que ganha e que sobra para poupar. Use a regra 50-30-20: 50% para necessidades (moradia, alimentação, saúde), 30% para desejos (lazer, viagens) e 20% para poupança e investimentos.</p>
+      <p><strong>Frequência ideal:</strong> revise a PJ com seu contador mensalmente. A PF você mesma pode revisar semanalmente (5 minutos) com revisão mais completa uma vez por mês.</p>
+      <span class="extra-close" onclick="toggleExtra(3)">Fechar ↑</span>
+    </div>
+  </div></div>
+</div>
+
+<!-- PASSO 5 — PRÓ-LABORE + IMPOSTOS -->
+<div class="step-card" id="card-4">
+  <div class="step-header" onclick="toggle(4)">
+    <div class="step-num" id="num-4">5</div>
+    <div class="step-meta">
+      <div class="step-title">Defina seu pró-labore e reserve o dinheiro para impostos</div>
+      <div class="step-tags"><span class="tag pj">Empresa (PJ)</span><span class="tag pf">Reflexo na PF</span><span class="tag warn">Erro comum</span></div>
+    </div>
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="step-body"><div class="body-content">
+    <p>Este passo reúne duas decisões que andam juntas: quanto você vai se pagar da empresa, e quanto vai reservar para o governo.</p>
+    <p style="font-weight:500; color:var(--text); margin-top:8px;">Parte 1 — Pró-labore e dividendos: como você recebe da empresa</p>
+    <p><span class="concept">Pró-labore</span> — O salário fixo que você, como sócia, se paga todo mês. Pense como o "salário de funcionária da sua própria empresa". Sobre ele incidem INSS e IR. O ideal é defini-lo no valor necessário para cobrir suas despesas pessoais — sem exagerar, pois quanto maior, mais imposto.</p>
+    <p><span class="concept">INSS</span> = Instituto Nacional do Seguro Social — contribuição que garante aposentadoria e auxílio-doença. Você paga uma porcentagem do pró-labore.</p>
+    <p><span class="concept">IR (Imposto de Renda)</span> = imposto sobre o que você ganha. Quanto mais você ganha, maior a porcentagem — tabela progressiva.</p>
+    <p><span class="concept">Dividendos</span> = o lucro da empresa que sobra depois de pagar todas as despesas, impostos e pró-labore. Você distribui esse valor para si mesma como sócia.</p>
+    <div class="info-box">
+      <p>📌 <strong>Atenção — nova regra sobre dividendos (Lei 15.270/2025, válida a partir de 01/01/2026):</strong> dividendos até R$ 50.000 por mês por empresa continuam <strong>isentos de IR</strong>. Acima desse teto, incide 10% de Imposto de Renda Retido na Fonte (IRRF) sobre o valor excedente. Médicas que recebem dividendos de mais de uma empresa têm o limite aplicado separadamente por CNPJ. Quem tem renda anual total acima de R$ 600.000 pode ainda estar sujeita ao IRPF Mínimo. Consulte seu contador para planejar a distribuição da forma mais eficiente.</p>
+    </div>
+    <p style="font-weight:500; color:var(--text); margin-top:12px;">Parte 2 — Reserva para impostos: o dinheiro que não é seu</p>
+    <p>Esse é o susto que mais paralisa médicas: chega o prazo do imposto e o dinheiro não está lá. O governo não espera — e as multas são pesadas.</p>
+    <p>Assim que o dinheiro entrar na conta PJ, separe entre <strong>15% e 20%</strong> de tudo que entrar. Esse dinheiro não é seu — é do governo. Guarde em conta separada de liquidez diária que você não toca.</p>
+    <p><span class="concept">Contador</span> — Profissional que cuida da parte legal e fiscal da empresa: calcula impostos, envia declarações e avisa dos prazos. Para médica com PJ, é indispensável. Custo médio: R$ 300 a R$ 700/mês, especializado em saúde.</p>
+    <div class="warn-box"><p>⚠️ Nunca use o dinheiro reservado para impostos em despesas pessoais ou da empresa. Crie uma conta separada só para esse fim e trate esse dinheiro como se não existisse.</p></div>
+    <div class="action-box">
+      <div class="action-icon"><svg viewBox="0 0 11 11" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,5.5 4,8.5 10,2"/></svg></div>
+      <p>Calcule suas despesas pessoais mensais e defina um pró-labore que as cubra. Depois calcule 15% a 20% do faturamento bruto — esse é o "dinheiro do governo". Separe esses dois valores imediatamente ao receber.</p>
+    </div>
+    <button class="duvidas-btn" onclick="toggleExtra(4)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Tenho dúvidas sobre este passo
+    </button>
+    <div class="extra-panel" id="extra-4">
+      <h4>Mais sobre: pró-labore, dividendos e impostos da empresa</h4>
+      <p><strong>Por que o pró-labore não deve ser alto demais:</strong> quanto maior o pró-labore, mais INSS e IR você paga sobre ele. A estratégia mais eficiente é pagar pró-labore no valor que cobre suas necessidades e distribuir o restante do lucro como dividendos (isentos até R$ 50.000/mês por empresa a partir de 2026).</p>
+      <p><strong>Exemplo simples:</strong> sua empresa faturou R$ 20.000. Pagou R$ 4.000 de despesas e R$ 3.000 de impostos. Sobram R$ 13.000. Você se paga R$ 5.000 de pró-labore (paga INSS e IR sobre isso). Os R$ 8.000 restantes você distribui como dividendos — dentro do teto de isenção, sem IR adicional.</p>
+      <p><strong>Impostos da empresa (Lucro Presumido — regime mais comum para médicas):</strong> IRPJ + CSLL + PIS + COFINS + ISS somam entre 13% e 17% do faturamento. Por isso a regra de reservar 15% a 20% funciona bem como ponto de partida.</p>
+      <p><strong>Quando pagar:</strong> PIS e COFINS são mensais. IRPJ e CSLL costumam ser trimestrais. ISS depende do município. Seu contador vai dizer as datas e gerar as guias de pagamento.</p>
+      <span class="extra-close" onclick="toggleExtra(4)">Fechar ↑</span>
+    </div>
+  </div></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SEÇÃO 3 — SEGURANÇA E CRESCIMENTO
+════════════════════════════════════════════════════════════ -->
+<div class="section-divider"><span>Segurança e crescimento — começar a investir</span></div>
+
+<!-- PASSO 6 — TIPOS DE INVESTIMENTO -->
+<div class="step-card" id="card-5">
+  <div class="step-header" onclick="toggle(5)">
+    <div class="step-num" id="num-5">6</div>
+    <div class="step-meta">
+      <div class="step-title">Tipos de investimento — por onde começar?</div>
+      <div class="step-tags"><span class="tag pf">Principalmente PF</span><span class="tag badge">Entenda antes de investir</span></div>
+    </div>
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="step-body"><div class="body-content">
+    <p>Investir é fazer o seu dinheiro trabalhar para você. Em vez de deixar parado na conta (onde perde valor com a inflação), você o coloca para render. Quanto antes começa, maior o efeito ao longo do tempo.</p>
+    <div class="invest-tier">
+      <div class="invest-tier-label">Nível 1 — Renda Fixa (mais seguro)</div>
+      <h5>Tesouro Direto e CDB</h5>
+      <p><span class="concept">Tesouro IPCA+</span> é um título do governo que rende acima da inflação — ótimo para objetivos de médio e longo prazo. <span class="concept">CDB</span> (Certificado de Depósito Bancário) é você emprestando dinheiro para um banco, que te devolve com juros. Disponível a partir de R$ 1 em qualquer banco digital. <strong>Proteção FGC: CDBs têm garantia de até R$ 250.000 por CPF por instituição pelo Fundo Garantidor de Créditos — ou seja, se o banco quebrar, você recebe de volta até esse valor.</strong></p>
+    </div>
+    <div class="invest-tier">
+      <div class="invest-tier-label">Nível 2 — Renda Fixa isenta de IR</div>
+      <h5>LCI, LCA, CRI e CRA</h5>
+      <p><span class="concept">LCI/LCA</span> = Letras de Crédito Imobiliário e do Agronegócio. <span class="concept">CRI/CRA</span> = Certificados de Recebíveis. São investimentos de renda fixa <strong>isentos de Imposto de Renda para pessoa física</strong> — ótimos para aplicar os dividendos recebidos da empresa. <strong>LCI e LCA têm proteção do FGC (até R$ 250.000 por CPF por instituição). CRI e CRA não têm FGC.</strong> Disponível em corretoras como XP, BTG, Rico.</p>
+    </div>
+    <div class="invest-tier">
+      <div class="invest-tier-label">Nível 3 — Fundos Imobiliários (FIIs)</div>
+      <h5>Investir em imóveis sem comprar um imóvel</h5>
+      <p>Você compra cotas de um fundo que possui imóveis e recebe "aluguéis" mensais, isentos de IR para PF. Os valores das cotas oscilam no mercado. Indicado para quem já tem reserva de emergência completa e horizonte de longo prazo. Disponível em qualquer corretora. <strong>FIIs não têm proteção do FGC.</strong></p>
+    </div>
+    <div class="invest-tier">
+      <div class="invest-tier-label">Nível 4 — Ações (maior risco, maior potencial)</div>
+      <h5>Participação em empresas</h5>
+      <p>Você se torna sócia de empresas. Maior potencial de retorno no longo prazo, mas os valores sobem e descem. Indicado apenas com horizonte de 5+ anos e depois de ter os níveis anteriores consolidados. Exige mais estudo ou assessoria profissional. <strong>Ações não têm proteção do FGC.</strong></p>
+    </div>
+    <div class="action-box">
+      <div class="action-icon"><svg viewBox="0 0 11 11" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,5.5 4,8.5 10,2"/></svg></div>
+      <p>Abra conta gratuita em uma corretora (XP, Rico, Nu Invest, BTG). Elas oferecem acesso a todos esses produtos e têm conteúdo educativo gratuito. Comece com R$ 30 no Tesouro Direto para se familiarizar com o processo.</p>
+    </div>
+    <p style="margin-top:14px; font-weight:500; color:var(--text);">Como buscar assessoria profissional:</p>
+    <p>Um <span class="concept">assessor de investimentos</span> te ajuda a montar uma carteira de acordo com seus objetivos. Geralmente é remunerado pela corretora, sem custo direto para você. Busque na ANCORD (ancord.org.br). Para planejamento completo (aposentadoria, herança, patrimônio), procure um <span class="concept">planejador financeiro CFP</span> em planejar.org.br.</p>
+    <button class="duvidas-btn" onclick="toggleExtra(5)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Tenho dúvidas sobre este passo
+    </button>
+    <div class="extra-panel" id="extra-5">
+      <h4>Mais sobre: como investir sem se perder</h4>
+      <p><strong>A regra de ouro:</strong> nunca invista dinheiro que você pode precisar em menos de 2 anos em renda variável (ações, FIIs). Para objetivos de curto prazo, use renda fixa. Para longo prazo (10+ anos), pode assumir mais risco.</p>
+      <p><strong>O que é o FGC:</strong> o Fundo Garantidor de Créditos é um seguro privado do sistema bancário. Se o banco quebrar, você recebe de volta até R$ 250.000 por CPF por instituição. Isso vale para CDB, LCI e LCA — não vale para CRI, CRA, FIIs ou ações.</p>
+      <p><strong>Onde aprender gratuitamente:</strong> canal "Me Poupe!" no YouTube, academias da XP e Rico, site do Tesouro Nacional (tesouro.fazenda.gov.br).</p>
+      <p><strong>Cuidado com:</strong> promessas de retorno garantido alto, influenciadores sem habilitação, e qualquer coisa que peça urgência. Investimento seguro nunca tem pressa.</p>
+      <span class="extra-close" onclick="toggleExtra(5)">Fechar ↑</span>
+    </div>
+  </div></div>
+</div>
+
+<!-- PASSO 7 — CAIXINHA 1: RESERVA DE EMERGÊNCIA -->
+<div class="step-card" id="card-6">
+  <div class="step-header" onclick="toggle(6)">
+    <div class="step-num" id="num-6">7</div>
+    <div class="step-meta">
+      <div class="step-title">Caixinha 1 — Crie sua reserva de emergência pessoal</div>
+      <div class="step-tags"><span class="tag pf">Pessoa Física (PF)</span><span class="tag badge">Sua segurança</span></div>
+    </div>
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="step-body"><div class="body-content">
+    <p>Médica autônoma não tem FGTS, décimo terceiro nem estabilidade. Se você ficar doente ou o movimento cair, a receita cai junto. A reserva de emergência é o dinheiro que te sustenta nesses momentos — sem precisar de empréstimo ou vender investimentos na hora errada.</p>
+    <p><span class="concept">Reserva de emergência</span> = dinheiro guardado que você só usa em emergências reais (doença, equipamento que quebra, mês de receita baixa). <strong>A meta para médicas autônomas é de 6 a 12 meses das suas despesas pessoais</strong> — mais do que para quem tem emprego fixo, porque sua renda pode variar bastante.</p>
+    <p><strong>Onde guardar</strong> — tem que ser seguro e fácil de resgatar em qualquer dia:</p>
+    <p><span class="concept">CDB com liquidez diária</span> — você empresta dinheiro ao banco e ele te devolve com juros. Pode retirar qualquer dia. Rende bem mais que a poupança. Disponível no Nubank, Inter, C6 e outros. <strong>Protegido pelo FGC até R$ 250.000 por instituição.</strong></p>
+    <p><span class="concept">Tesouro Selic</span> — você empresta dinheiro ao governo federal. O investimento mais seguro do Brasil — sem limite de garantia, pois é o próprio governo. Disponível pelo Tesouro Direto ou pelo app do seu banco.</p>
+    <div class="action-box">
+      <div class="action-icon"><svg viewBox="0 0 11 11" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,5.5 4,8.5 10,2"/></svg></div>
+      <p>Calcule suas despesas mensais e multiplique por 6. Esse é seu objetivo mínimo. Separe um valor fixo todo mês — mesmo que seja R$ 300. Abra uma conta em banco digital separado do que você usa no dia a dia e configure transferência automática.</p>
+    </div>
+    <button class="duvidas-btn" onclick="toggleExtra(6)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Tenho dúvidas sobre este passo
+    </button>
+    <div class="extra-panel" id="extra-6">
+      <h4>Mais sobre: reserva de emergência na prática</h4>
+      <p>Imagine que você fica doente por um mês — sem poder trabalhar, sem plantões, sem consultas. Quem paga seu aluguel? Sua alimentação? A reserva de emergência é exatamente para isso.</p>
+      <p><strong>Quanto guardar:</strong> some todos os seus gastos pessoais mensais — aluguel, alimentação, transporte, plano de saúde, escola dos filhos, contas fixas. Multiplique por 6 (mínimo) ou por 12 (ideal para quem tem renda muito variável). Se você gasta R$ 7.000/mês, sua reserva ideal é entre R$ 42.000 e R$ 84.000.</p>
+      <p><strong>Não coloque esse dinheiro</strong> em ações, FIIs ou qualquer coisa que pode cair de valor. Se vier uma emergência quando o mercado estiver ruim, você vai resgatar menos do que guardou. Reserva de emergência não é para crescer — é para estar disponível.</p>
+      <p><strong>Dica comportamental:</strong> abra uma conta em banco digital separado do que você usa no dia a dia. Quando você não "vê" o dinheiro facilmente, a tentação de gastar cai muito. Configure transferência automática todo dia 5 do mês.</p>
+      <span class="extra-close" onclick="toggleExtra(6)">Fechar ↑</span>
+    </div>
+  </div></div>
+</div>
+
+<!-- PASSO 8 — CAIXINHA 2: OBJETIVOS -->
+<div class="step-card" id="card-7">
+  <div class="step-header" onclick="toggle(7)">
+    <div class="step-num" id="num-7">8</div>
+    <div class="step-meta">
+      <div class="step-title">Caixinha 2 — Reserve para seus objetivos de curto, médio ou longo prazo</div>
+      <div class="step-tags"><span class="tag pf">Pessoa Física (PF)</span><span class="tag badge">Dinheiro com destino</span></div>
+    </div>
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="step-body"><div class="body-content">
+    <p>Dinheiro sem destino vira gasto. Depois de construir a reserva de emergência, crie uma "caixinha" separada para cada objetivo que você tem. O prazo define onde você vai guardar o dinheiro.</p>
+    <div class="caixinha-card">
+      <div class="caixinha-title">⏱ Curto prazo (até 2 anos) — ex: trocar de carro, viagem, equipamento</div>
+      <div class="caixinha-body">Use renda fixa com liquidez: CDB com vencimento no prazo certo, Tesouro Selic ou LCI/LCA. Não use renda variável aqui — os valores podem cair justamente quando você precisar sacar.</div>
+    </div>
+    <div class="caixinha-card">
+      <div class="caixinha-title">🗓 Médio prazo (2 a 5 anos) — ex: residência, especialização, abrir clínica, imóvel</div>
+      <div class="caixinha-body">Use renda fixa com prazo: Tesouro IPCA+ com vencimento no período desejado, CDB pré-fixado, LCA. Rende mais por travar o dinheiro por mais tempo.</div>
+    </div>
+    <div class="caixinha-card">
+      <div class="caixinha-title">🌐 Longo prazo (5+ anos) — ex: mudar de país, liberdade financeira, patrimônio</div>
+      <div class="caixinha-body">Pode combinar renda fixa com FIIs e ações. O tempo amortece as oscilações do mercado e o potencial de retorno é maior. Nesses objetivos, o tempo é seu maior aliado.</div>
+    </div>
+    <p style="margin-top:12px"><strong>Como definir o valor a guardar:</strong> coloque um número e uma data em cada objetivo. "Preciso de R$ 80.000 em 4 anos para abrir minha clínica" vira R$ 1.667/mês. Esse valor sai da conta antes de qualquer gasto.</p>
+    <div class="action-box">
+      <div class="action-icon"><svg viewBox="0 0 11 11" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,5.5 4,8.5 10,2"/></svg></div>
+      <p>Liste seus objetivos, coloque um valor e um prazo em cada um, e calcule quanto guardar por mês para chegar lá. Abra um investimento separado para cada objetivo grande.</p>
+    </div>
+    <button class="duvidas-btn" onclick="toggleExtra(7)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Tenho dúvidas sobre este passo
+    </button>
+    <div class="extra-panel" id="extra-7">
+      <h4>Mais sobre: como organizar seus objetivos financeiros</h4>
+      <p><strong>Por que separar contas por objetivo?</strong> Quando você mistura tudo num investimento só, fica difícil saber o que está acumulando para o quê. Uma conta para a clínica, uma para a especialização, uma para a viagem — cada uma com seu prazo e rentabilidade adequada.</p>
+      <p><strong>Exemplos de objetivos comuns para médicas:</strong> residência médica ou especialização (2–4 anos), mudar de país (3–7 anos), abrir clínica ou consultório (3–5 anos), entrada para imóvel (4–8 anos), liberdade financeira (10–20 anos).</p>
+      <p><strong>A regra de ouro dos prazos:</strong> quanto menor o prazo do objetivo, mais conservador deve ser o investimento. Você não pode arriscar o mercado cair justamente quando precisar do dinheiro.</p>
+      <span class="extra-close" onclick="toggleExtra(7)">Fechar ↑</span>
+    </div>
+  </div></div>
+</div>
+
+<!-- PASSO 9 — CAIXINHA 3: APOSENTADORIA -->
+<div class="step-card" id="card-8">
+  <div class="step-header" onclick="toggle(8)">
+    <div class="step-num" id="num-8">9</div>
+    <div class="step-meta">
+      <div class="step-title">Caixinha 3 — Aposentadoria: quanto você precisa guardar?</div>
+      <div class="step-tags"><span class="tag pf">Principalmente PF</span><span class="tag badge">Longo prazo</span></div>
+    </div>
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="step-body"><div class="body-content">
+    <p>A aposentadoria precisa de uma caixinha exclusiva — separada da reserva de emergência e dos outros objetivos. A ideia é acumular um patrimônio que gere renda para você sem precisar trabalhar. Esse cálculo é feito independentemente do que você vai receber do INSS.</p>
+    <p style="font-weight:500; color:var(--text); margin-top:8px;">Como calcular quanto você precisa — a regra dos 25x</p>
+    <p>A referência do mercado é a <strong>Regra dos 25x</strong> (também chamada de Taxa de Retirada Segura de 4%). Se você investir bem, pode retirar 4% ao ano do seu patrimônio indefinidamente — o rendimento repõe o que você retirou.</p>
+    <div class="apo-formula">
+      <div class="fl">Fórmula</div>
+      <div class="ft">Patrimônio necessário = Renda mensal desejada × 12 × 25</div>
+      <div class="fe">
+        Exemplo: você quer viver com R$ 10.000/mês na aposentadoria:<br>
+        R$ 10.000 × 12 × 25 = <strong>R$ 3.000.000</strong><br><br>
+        Com R$ 3 milhões investidos, você retira 4% ao ano (= R$ 10.000/mês) sem consumir o principal. O dinheiro continua rendendo indefinidamente.
+      </div>
+    </div>
+    <p style="font-weight:500; color:var(--text); margin-top:12px;">O tempo é o seu maior aliado</p>
+    <table class="divida-table">
+      <thead><tr><th>Começa aos</th><th>Anos investindo</th><th>Para chegar a R$ 3 milhões*</th></tr></thead>
+      <tbody>
+        <tr><td>30 anos</td><td>30 anos</td><td>~R$ 2.200/mês</td></tr>
+        <tr><td>40 anos</td><td>20 anos</td><td>~R$ 4.300/mês</td></tr>
+        <tr><td>50 anos</td><td>10 anos</td><td>~R$ 11.000/mês</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">*Rentabilidade real (acima da inflação) de 6% ao ano.</p>
+    <p style="font-weight:500; color:var(--text); margin-top:14px;">Previdência privada — uma ferramenta para a aposentadoria</p>
+    <div class="prev-grid">
+      <div class="prev-card">
+        <div class="prev-card-label">PGBL</div>
+        <div class="prev-card-title">Plano Gerador de Benefício Livre</div>
+        <div class="prev-card-body">Você deduz até <strong>12% da renda tributável</strong> na declaração de IR — paga menos imposto agora. No resgate, IR incide sobre o valor total. Ideal para quem usa declaração completa e tem pró-labore como renda tributável.</div>
+      </div>
+      <div class="prev-card">
+        <div class="prev-card-label">VGBL</div>
+        <div class="prev-card-title">Vida Gerador de Benefício Livre</div>
+        <div class="prev-card-body">Não deduz no IR. No resgate, IR incide <strong>só sobre os rendimentos</strong>. Bom para quem usa declaração simplificada ou já esgotou o limite do PGBL. Também usado para planejamento sucessório.</div>
+      </div>
+      <div class="prev-card">
+        <div class="prev-card-label">Previdência Corporativa (via PJ)</div>
+        <div class="prev-card-title">Contratada pela sua empresa</div>
+        <div class="prev-card-body">Sua empresa paga as contribuições como <strong>despesa operacional</strong> — reduzindo o lucro tributável e os impostos. Vantagem dupla: empresa paga menos imposto e você acumula aposentadoria.</div>
+      </div>
+      <div class="prev-card" style="border-color:var(--dourado); background:var(--dourado-pale);">
+        <div class="prev-card-label" style="color:var(--verde);">O que avaliar ao contratar</div>
+        <div class="prev-card-title">Pontos essenciais</div>
+        <div class="prev-card-body"><strong>Taxa de carregamento:</strong> ideal é zero. <strong>Taxa de administração:</strong> busque abaixo de 1% ao ano. <strong>Tabela regressiva:</strong> se vai deixar 10+ anos, a alíquota cai de 35% para 10%.</div>
+      </div>
+    </div>
+    <div class="action-box">
+      <div class="action-icon"><svg viewBox="0 0 11 11" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,5.5 4,8.5 10,2"/></svg></div>
+      <p>Calcule a renda que você quer na aposentadoria e multiplique por 300 (= × 12 × 25). Esse é o seu número. Depois converse com seu contador sobre contratar previdência corporativa via empresa.</p>
+    </div>
+    <button class="duvidas-btn" onclick="toggleExtra(8)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Tenho dúvidas sobre este passo
+    </button>
+    <div class="extra-panel" id="extra-8">
+      <h4>Mais sobre: aposentadoria e previdência privada</h4>
+      <p><strong>Por que não depender só do INSS:</strong> o teto do INSS em 2026 é de cerca de R$ 7.800/mês. Se você ganha muito mais que isso hoje, vai sentir impacto grande. A previdência privada e os investimentos próprios complementam o que o INSS não cobre.</p>
+      <p><strong>PGBL ou VGBL?</strong> A maioria dos especialistas recomenda: use PGBL até o limite de 12% da renda tributável (pró-labore). O restante aplique em VGBL ou em outros investimentos. Se você tem empresa, avalie a previdência corporativa com seu contador — pode ser a opção mais eficiente fiscalmente.</p>
+      <p><strong>Tabela regressiva da previdência:</strong> quanto mais tempo o dinheiro fica investido, menor o IR no resgate — 35% (até 2 anos) diminuindo gradualmente até 10% (acima de 10 anos). Por isso, quanto antes começa, menor o imposto futuro.</p>
+      <p><strong>Previdência não substitui outros investimentos</strong> — ela é uma das ferramentas. Use-a como uma caixinha de longo prazo com benefícios fiscais, combinada com outros investimentos diversificados.</p>
+      <span class="extra-close" onclick="toggleExtra(8)">Fechar ↑</span>
+    </div>
+  </div></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SEÇÃO 4 — RESUMO
+════════════════════════════════════════════════════════════ -->
+<div class="section-divider"><span>Resumo — por onde eu começo?</span></div>
+
+<!-- PASSO 10 — CHECKLIST -->
+<div class="step-card active" id="card-9">
+  <div class="step-header" onclick="toggle(9)">
+    <div class="step-num" id="num-9">10</div>
+    <div class="step-meta">
+      <div class="step-title">Checklist de ações — seu passo a passo completo</div>
+      <div class="step-tags"><span class="tag ambos">PF e PJ</span><span class="tag badge">Comece aqui</span></div>
+    </div>
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="step-body"><div class="body-content">
+    <p>Use esta lista como seu roteiro. Marque cada item conforme for fazendo — não precisa ser tudo de uma vez. Comece pelo topo e vá descendo na ordem.</p>
+
+    <div class="checklist-group-title">Fundação — entender antes de agir</div>
+    <div class="checklist-final">
+      <div class="checklist-item">
+        <input type="checkbox" id="cl-0" onchange="updateChecklist()">
+        <label for="cl-0"><strong>Listei todas as minhas fontes de renda</strong> — e sei se cada uma cai na conta PF ou PJ.</label>
+      </div>
+      <div class="checklist-item">
+        <input type="checkbox" id="cl-1" onchange="updateChecklist()">
+        <label for="cl-1"><strong>Tenho (ou vou abrir) uma conta bancária separada para a empresa (PJ)</strong> — e nunca misturo com a conta pessoal.</label>
+      </div>
+    </div>
+
+    <div class="checklist-group-title">Controle — saber o que entra e o que sai</div>
+    <div class="checklist-final">
+      <div class="checklist-item">
+        <input type="checkbox" id="cl-2" onchange="updateChecklist()">
+        <label for="cl-2"><strong>Listei todas as minhas dívidas</strong> com valor, juros e vencimento — e sei a ordem de prioridade para quitá-las (juros mais altos primeiro).</label>
+      </div>
+      <div class="checklist-item">
+        <input type="checkbox" id="cl-3" onchange="updateChecklist()">
+        <label for="cl-3"><strong>Escolhi uma ferramenta de controle financeiro</strong> (planilha ou app) e já registrei as entradas e saídas dos últimos 30 dias.</label>
+      </div>
+      <div class="checklist-item">
+        <input type="checkbox" id="cl-4" onchange="updateChecklist()">
+        <label for="cl-4"><strong>Defini meu pró-labore fixo mensal</strong> — um valor que cobre minhas necessidades pessoais, sem exagerar.</label>
+      </div>
+      <div class="checklist-item">
+        <input type="checkbox" id="cl-5" onchange="updateChecklist()">
+        <label for="cl-5"><strong>Tenho um contador especializado em médicos</strong> e sei quanto reservar para impostos todo mês (15–20% do faturamento). Entendo as novas regras de dividendos a partir de 2026.</label>
+      </div>
+    </div>
+
+    <div class="checklist-group-title">Segurança e crescimento — investir</div>
+    <div class="checklist-final">
+      <div class="checklist-item">
+        <input type="checkbox" id="cl-6" onchange="updateChecklist()">
+        <label for="cl-6"><strong>Entendo os tipos de investimento</strong> (renda fixa, LCI/LCA, FIIs, ações) e sei que o FGC protege até R$ 250.000 por CPF por instituição em CDBs e LCIs.</label>
+      </div>
+      <div class="checklist-item">
+        <input type="checkbox" id="cl-7" onchange="updateChecklist()">
+        <label for="cl-7"><strong>Caixinha 1 — Estou construindo minha reserva de emergência</strong> de 6 a 12 meses de despesas pessoais em CDB com liquidez diária ou Tesouro Selic.</label>
+      </div>
+      <div class="checklist-item">
+        <input type="checkbox" id="cl-8" onchange="updateChecklist()">
+        <label for="cl-8"><strong>Caixinha 2 — Defini pelo menos um objetivo financeiro</strong> com valor e prazo, e escolhi o investimento adequado para esse prazo.</label>
+      </div>
+      <div class="checklist-item">
+        <input type="checkbox" id="cl-9" onchange="updateChecklist()">
+        <label for="cl-9"><strong>Caixinha 3 — Calculei meu número de aposentadoria</strong> (renda mensal desejada × 300) e sei quanto preciso guardar por mês.</label>
+      </div>
+      <div class="checklist-item">
+        <input type="checkbox" id="cl-10" onchange="updateChecklist()">
+        <label for="cl-10"><strong>Conversei (ou vou conversar) com meu contador sobre previdência corporativa</strong> e com um assessor de investimentos (ANCORD) ou planejador CFP (planejar.org.br) para montar minha estratégia.</label>
+      </div>
+    </div>
+
+    <div class="info-box" style="margin-top:16px;">
+      <p>💡 <strong>Não precisa fazer tudo de uma vez.</strong> Um passo por semana já transforma completamente sua vida financeira em 3 meses. O importante é começar — mesmo que pelo mais simples.</p>
+    </div>
+
+    <div id="checklist-progress" style="margin-top:14px; font-size:13px; color:var(--text-muted);">0 de 11 ações marcadas</div>
+    <div style="height:6px; background:var(--border); border-radius:3px; margin-top:6px; overflow:hidden;">
+      <div id="checklist-bar" style="height:100%; background:var(--dourado); border-radius:3px; width:0%; transition:width 0.4s;"></div>
+    </div>
+  </div></div>
+</div>
+
+</div><!-- /container -->
+
+<div class="footer">
+  Guia prático de gestão financeira para médicas &nbsp;·&nbsp; Última atualização: abril de 2026<br>
+  As informações aqui são educativas. Consulte sempre um contador e um planejador financeiro certificado para decisões específicas.<br>
+  A tributação de dividendos acima de R$ 50.000/mês passou a valer a partir de 01/01/2026 (Lei nº 15.270/2025).
+</div>
+
+<script>
+  function toggle(i) {
+    const card = document.getElementById('card-' + i);
+    const isActive = card.classList.contains('active');
+    document.querySelectorAll('.step-card').forEach(c => c.classList.remove('active'));
+    if (!isActive) card.classList.add('active');
+  }
+
+  function toggleExtra(i) {
+    const panel = document.getElementById('extra-' + i);
+    panel.classList.toggle('open');
+  }
+
+  function updateChecklist() {
+    const all = document.querySelectorAll('#card-9 input[type=checkbox]');
+    const done = [...all].filter(c => c.checked).length;
+    const total = all.length;
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+    document.getElementById('checklist-bar').style.width = pct + '%';
+    document.getElementById('checklist-progress').textContent = done + ' de ' + total + ' ações marcadas';
+  }
+
+  // Open first and last card by default
+  document.getElementById('card-0').classList.add('active');
+</script>
+</body>
+</html>
